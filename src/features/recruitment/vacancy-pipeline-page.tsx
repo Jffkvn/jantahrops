@@ -124,8 +124,9 @@ export function VacancyPipelinePage() {
   return (
     <div>
       <Button
-        className="mb-4"
+        className="-ml-2 mb-3 text-ink-secondary hover:text-ink"
         onClick={() => void navigate('/recruitment')}
+        size="sm"
         type="button"
         variant="ghost"
       >
@@ -164,7 +165,9 @@ export function VacancyPipelinePage() {
             </span>
           )}
         </div>
-        {vacancy.summary && <p className="mt-2 max-w-2xl text-sm text-ink-secondary">{vacancy.summary}</p>}
+        {vacancy.summary && (
+          <p className="mt-3 max-w-3xl text-base leading-relaxed text-ink">{vacancy.summary}</p>
+        )}
       </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">

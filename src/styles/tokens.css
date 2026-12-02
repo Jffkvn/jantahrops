@@ -1,14 +1,14 @@
 /* 1. Raw token values & Shadcn bridge per mode */
 :root {
-  --canvas: #F4F6F8;
+  --canvas: #F6F8FA;
   --surface: #FFFFFF;
   --surface-sunken: #ECF0F3;
-  --border: #E1E7EC;
-  --border-strong: #C9D4DC;
+  --border: #D9E2E8;
+  --border-strong: #BAC8D2;
 
-  --ink: #0D2B37;
-  --ink-secondary: #48626F;
-  --ink-muted: #5C7380;
+  --ink: #0B1922;
+  --ink-secondary: #334855;
+  --ink-muted: #526774;
 
   --primary: #0B5978;
   --primary-hover: #084A64;
@@ -73,9 +73,9 @@
   --border: #21363F;
   --border-strong: #31505D;
 
-  --ink: #E7EEF2;
-  --ink-secondary: #9DB4C0;
-  --ink-muted: #6E8896;
+  --ink: #EEF3F6;
+  --ink-secondary: #B4C6D1;
+  --ink-muted: #829BA8;
 
   --primary: #2C8FB5;
   --primary-hover: #3AA0C7;
@@ -184,14 +184,14 @@
   --radius-control: 10px;
   --radius-pill: 999px;
 
-  --text-xs: 12px;
-  --text-sm: 13px;
-  --text-base: 14px;
-  --text-md: 16px;
+  --text-xs: 12.5px;
+  --text-sm: 14px;
+  --text-base: 15px;
+  --text-md: 17px;
   --text-lg: 20px;
   --text-xl: 24px;
-  --text-2xl: 32px;
-  --text-3xl: 40px;
+  --text-2xl: 28px;
+  --text-3xl: 36px;
 
   --shadow-float: 0 8px 24px -8px rgb(13 43 55 / 0.16);
 }

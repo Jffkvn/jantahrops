@@ -447,31 +447,31 @@ export function VacancyEditorForm({
   return (
     <div className="mx-auto max-w-6xl pb-16">
       {/* Sticky Top Action Bar */}
-      <div className="sticky top-0 z-20 -mx-4 mb-6 border-b border-border bg-bg/95 px-4 py-3 backdrop-blur-xs sm:-mx-6 sm:px-6">
+      <div className="sticky top-0 z-20 -mx-4 mb-6 border-b border-border bg-bg/95 px-4 pb-3.5 pt-2.5 backdrop-blur-xs sm:-mx-6 sm:px-6">
+        <Button
+          className="-ml-2 mb-1.5 h-8 px-2 text-xs text-ink-secondary hover:text-ink"
+          onClick={onCancel}
+          size="sm"
+          type="button"
+          variant="ghost"
+        >
+          <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
+          {vacancy ? vacancy.title : 'All vacancies'}
+        </Button>
+
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-0 flex-wrap items-center gap-3">
-            <Button onClick={onCancel} size="sm" type="button" variant="ghost">
-              <ArrowLeft className="mr-1.5 h-4 w-4" />
-              {vacancy ? 'Back to vacancy' : 'All vacancies'}
-            </Button>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="font-display truncate text-lg font-semibold text-ink sm:text-xl">
-                  {vacancy ? `Edit vacancy · ${vacancy.title}` : 'New vacancy'}
-                </h1>
-                <StatusChip variant={VACANCY_STATUS_TONES[currentStatus]}>
-                  {VACANCY_STATUS_LABELS[currentStatus]}
-                </StatusChip>
-                {hasUnsavedChanges && (
-                  <span className="rounded-pill border border-warning/40 bg-warning-soft px-2 py-0.5 text-[11px] font-medium text-warning-ink">
-                    Unsaved changes
-                  </span>
-                )}
-              </div>
-              <p className="text-xs text-ink-muted">
-                The public job board mirrors public role details automatically through the vacancy slug.
-              </p>
-            </div>
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-ink">
+              {vacancy ? 'Edit vacancy' : 'New vacancy'}
+            </h1>
+            <StatusChip variant={VACANCY_STATUS_TONES[currentStatus]}>
+              {VACANCY_STATUS_LABELS[currentStatus]}
+            </StatusChip>
+            {hasUnsavedChanges && (
+              <span className="rounded-pill border border-warning/40 bg-warning-soft px-2.5 py-0.5 text-xs font-medium text-warning-ink">
+                Unsaved changes
+              </span>
+            )}
           </div>
 
           <div className="flex items-center gap-2">
@@ -553,17 +553,14 @@ export function VacancyEditorForm({
         {/* Right Editor Workspace */}
         <div className="lg:col-span-9">
           <form
-            className="rounded-card border border-border bg-surface p-6 shadow-xs"
+            className="rounded-card border border-border bg-surface p-6 shadow-xs sm:p-7"
             id="vacancy-editor-form"
             noValidate
             onSubmit={(e) => void handleSubmit(onSubmit, onInvalid)(e)}
           >
             {/* Section 1: Role Basics */}
             <div className={activeSection === 'basics' ? 'space-y-6' : 'hidden'}>
-              <SectionHeading
-                description="Core vacancy metadata, compensation range, and publication state."
-                title="Role Basics"
-              />
+              <SectionHeading title="Role Basics" />
 
               <Field error={errors.title?.message} label="Title" required>
                 <Input placeholder="Senior React Engineer" {...register('title')} />
@@ -687,10 +684,7 @@ export function VacancyEditorForm({
 
             {/* Section 2: Job Description */}
             <div className={activeSection === 'description' ? 'space-y-6' : 'hidden'}>
-              <SectionHeading
-                description="Write clearly for candidates — generous space to review the entire job posting without cramped boxes."
-                title="Job Description"
-              />
+              <SectionHeading title="Job Description" />
 
               <Field label="Summary">
                 <Textarea
@@ -733,11 +727,11 @@ export function VacancyEditorForm({
             <div className={activeSection === 'screening' ? 'space-y-5' : 'hidden'}>
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-4">
                 <div>
-                  <h2 className="font-display text-base font-semibold text-ink">
+                  <h2 className="font-display text-lg font-bold tracking-tight text-ink">
                     Screening Questions ({questions.length})
                   </h2>
-                  <p className="mt-0.5 text-sm text-ink-secondary">
-                    Custom role requirements candidates must answer when applying on jantahr.com.
+                  <p className="mt-1 text-sm text-ink-secondary">
+                    Questions candidates must answer when applying on jantahr.com.
                   </p>
                 </div>
                 {!showAddQuestion && (
@@ -860,7 +854,7 @@ export function VacancyEditorForm({
                                 <span className="font-mono text-xs font-semibold text-primary">
                                   Q{idx + 1}
                                 </span>
-                                <p className="text-sm font-medium text-ink">{q.question}</p>
+                                <p className="text-base font-semibold text-ink">{q.question}</p>
                               </div>
                               <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
                                 <span className="rounded bg-surface px-2 py-0.5 font-medium uppercase tracking-wide border border-border">
@@ -1089,11 +1083,17 @@ export function VacancyEditorForm({
   );
 }
 
-function SectionHeading({ title, description }: { title: string; description: string }) {
+function SectionHeading({
+  title,
+  description,
+}: {
+  title: string;
+  description?: string | undefined;
+}) {
   return (
     <div className="border-b border-border pb-4">
-      <h2 className="font-display text-base font-semibold text-ink">{title}</h2>
-      <p className="mt-0.5 text-sm text-ink-secondary">{description}</p>
+      <h2 className="font-display text-lg font-bold tracking-tight text-ink">{title}</h2>
+      {description && <p className="mt-1 text-sm text-ink-secondary">{description}</p>}
     </div>
   );
 }

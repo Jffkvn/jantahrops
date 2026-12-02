@@ -307,7 +307,7 @@ export function ApplicantSiftView({
           return (
             <button
               className={cn(
-                'flex flex-col justify-between rounded-card border p-3.5 text-left transition-all',
+                'flex flex-col justify-between rounded-card border p-4 text-left transition-all',
                 active
                   ? 'border-primary bg-primary-soft/35 ring-1 ring-primary'
                   : 'border-border bg-surface hover:border-border-strong',
@@ -327,7 +327,9 @@ export function ApplicantSiftView({
                   {count}
                 </span>
               </div>
-              <p className="mt-2 line-clamp-2 text-xs text-ink-secondary">{meta.description}</p>
+              <p className="mt-2.5 line-clamp-2 text-sm leading-snug text-ink-secondary">
+                {meta.description}
+              </p>
             </button>
           );
         })}
@@ -336,7 +338,7 @@ export function ApplicantSiftView({
       {/* Filter & Report Toolbar */}
       <div className="flex flex-wrap items-center gap-2 rounded-card border border-border bg-surface p-3">
         <div className="relative min-w-[210px] flex-1">
-          <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-ink-muted" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
           <Input
             className="pl-8"
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -529,27 +531,27 @@ export function ApplicantSiftView({
                         return (
                           <div
                             className={cn(
-                              'p-4 transition-colors',
+                              'p-5 transition-colors',
                               isActivePreview ? 'bg-primary-soft/20' : 'hover:bg-surface-sunken/30',
                             )}
                             key={app.id}
                           >
                             {/* Header line: Checkbox, Rank, Name, Score, Stage */}
                             <div className="flex flex-wrap items-start justify-between gap-2">
-                              <div className="flex min-w-0 items-start gap-2.5">
+                              <div className="flex min-w-0 items-start gap-3">
                                 <Checkbox
                                   aria-label={`Select ${item.fullName}`}
                                   checked={selectedIds.has(app.id)}
-                                  className="mt-1"
+                                  className="mt-1.5"
                                   onCheckedChange={() => toggleSelect(app.id)}
                                 />
                                 <div className="min-w-0">
                                   <div className="flex flex-wrap items-center gap-2">
-                                    <span className="rounded bg-surface-sunken px-1.5 py-0.5 font-mono text-[11px] font-semibold text-ink-secondary">
+                                    <span className="rounded bg-surface-sunken px-2 py-0.5 font-mono text-xs font-semibold text-ink-secondary">
                                       #{item.rank}
                                     </span>
                                     <button
-                                      className="text-left font-display text-base font-semibold text-ink hover:text-primary"
+                                      className="text-left font-display text-[17px] font-bold tracking-tight text-ink hover:text-primary"
                                       onClick={() => openPreview(app.id, 'cv')}
                                       type="button"
                                     >
@@ -566,7 +568,7 @@ export function ApplicantSiftView({
                                       {stageInfo.label}
                                     </StatusChip>
                                   </div>
-                                  <p className="mt-0.5 text-xs text-ink-secondary">
+                                  <p className="mt-1 text-sm text-ink-secondary">
                                     {item.recentRoleLine}
                                     {item.educationLine ? ` · ${item.educationLine}` : ''}
                                   </p>
@@ -575,7 +577,7 @@ export function ApplicantSiftView({
                             </div>
 
                             {/* Metadata pills: Location, HR Experience, Excel */}
-                            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-xs">
+                            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-medium">
                               <span
                                 className={cn(
                                   'inline-flex items-center gap-1 rounded-pill px-2.5 py-0.5 font-medium',
@@ -586,12 +588,12 @@ export function ApplicantSiftView({
                                       : 'bg-danger-soft text-danger-ink',
                                 )}
                               >
-                                <MapPin className="h-3 w-3" />
+                                <MapPin className="h-3.5 w-3.5" />
                                 {item.locationLabel}
                               </span>
 
                               <span className="inline-flex items-center gap-1 rounded-pill bg-surface-sunken px-2.5 py-0.5 text-ink-secondary">
-                                <Briefcase className="h-3 w-3" />
+                                <Briefcase className="h-3.5 w-3.5" />
                                 {item.hrYears > 0 ? `${item.hrYears} yrs in HR` : '0 yrs direct HR'}
                                 {item.totalYears != null && item.totalYears > item.hrYears
                                   ? ` (${item.totalYears} yrs total)`
@@ -600,48 +602,44 @@ export function ApplicantSiftView({
 
                               {item.excelLevel && (
                                 <span className="inline-flex items-center gap-1 rounded-pill bg-surface-sunken px-2.5 py-0.5 text-ink-secondary">
-                                  <FileSpreadsheet className="h-3 w-3" />
+                                  <FileSpreadsheet className="h-3.5 w-3.5" />
                                   Excel: {item.excelLevel}
                                 </span>
                               )}
                             </div>
 
                             {/* Hindsight Brief */}
-                            <div className="mt-2.5 rounded-control border border-border/80 bg-surface-sunken/35 px-3 py-2 text-xs">
-                              <p className="font-medium text-ink">{item.whyBucket}</p>
-                              <p className="mt-1 text-ink-secondary">{item.narrative}</p>
+                            <div className="mt-4 max-w-[78ch] space-y-2.5">
+                              <p className="text-sm font-semibold leading-snug text-ink">
+                                {item.whyBucket}
+                              </p>
+                              <p className="text-sm leading-relaxed text-ink">{item.narrative}</p>
                               {item.coverLetterSummary && (
-                                <p className="mt-1.5 text-ink-secondary">
-                                  <strong className="text-ink">Cover Letter &amp; Fit:</strong>{' '}
+                                <p className="text-sm leading-relaxed text-ink">
+                                  <strong className="font-semibold text-ink">Cover Letter:</strong>{' '}
                                   {item.coverLetterSummary}
                                 </p>
                               )}
                               {(item.strengths.length > 0 || item.watchouts.length > 0) && (
-                                <div className="mt-2 flex flex-col gap-1">
+                                <ul className="mt-3 space-y-1.5 border-t border-border/60 pt-3 text-sm leading-snug text-ink">
                                   {item.strengths.slice(0, 2).map((s) => (
-                                    <span
-                                      className="inline-flex items-start gap-1.5 rounded-control bg-success-soft px-2 py-1 text-[11px] text-success-ink"
-                                      key={s}
-                                    >
-                                      <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0" />
+                                    <li className="flex items-start gap-2" key={s}>
+                                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />
                                       <span>{s}</span>
-                                    </span>
+                                    </li>
                                   ))}
                                   {item.watchouts.slice(0, 1).map((w) => (
-                                    <span
-                                      className="inline-flex items-start gap-1.5 rounded-control bg-warning-soft px-2 py-1 text-[11px] text-warning-ink"
-                                      key={w}
-                                    >
-                                      <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
+                                    <li className="flex items-start gap-2" key={w}>
+                                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
                                       <span>{w}</span>
-                                    </span>
+                                    </li>
                                   ))}
-                                </div>
+                                </ul>
                               )}
                             </div>
 
                             {/* Footer: Preview CV / Cover Letter + 1-Click Triage Actions */}
-                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <Button
                                   onClick={() => openPreview(app.id, 'cv')}
