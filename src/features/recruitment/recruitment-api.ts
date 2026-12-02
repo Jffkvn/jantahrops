@@ -114,6 +114,8 @@ export interface CreateVacancyInput {
   closesAt?: string | null;
   ownerId?: string | null;
   screeningQuestions?: ScreeningQuestionRow[];
+  status?: VacancyStatus | undefined;
+  isPublic?: boolean | undefined;
 }
 
 function slugify(title: string): string {
@@ -133,6 +135,10 @@ export async function createVacancy(input: CreateVacancyInput): Promise<VacancyR
   const { data: existing } = await supabase.from('vacancies').select('id').eq('slug', slug).maybeSingle();
   if (existing) slug = `${baseSlug}-${Date.now().toString(36)}`;
 
+  const status = input.status ?? 'draft';
+  const isPublic = input.isPublic ?? (status === 'open');
+  const publishedAt = status === 'open' ? new Date().toISOString() : null;
+
   const { data, error } = await supabase
     .from('vacancies')
     .insert({
@@ -151,6 +157,9 @@ export async function createVacancy(input: CreateVacancyInput): Promise<VacancyR
       closes_at: input.closesAt ?? null,
       owner_id: input.ownerId ?? null,
       screening_questions: input.screeningQuestions ?? [],
+      status,
+      is_public: isPublic,
+      published_at: publishedAt,
     })
     .select('*')
     .single();
@@ -183,6 +192,10 @@ export interface UpdateVacancyInput {
   screening_questions?: ScreeningQuestionRow[];
   screeningQuestions?: ScreeningQuestionRow[];
   status?: VacancyStatus;
+  is_public?: boolean;
+  isPublic?: boolean;
+  published_at?: string | null;
+  publishedAt?: string | null;
 }
 
 export async function updateVacancy(id: string, patch: UpdateVacancyInput): Promise<void> {
@@ -213,6 +226,10 @@ export async function updateVacancy(id: string, patch: UpdateVacancyInput): Prom
   if (patch.screening_questions !== undefined) dbPatch.screening_questions = patch.screening_questions;
   else if (patch.screeningQuestions !== undefined) dbPatch.screening_questions = patch.screeningQuestions;
   if (patch.status !== undefined) dbPatch.status = patch.status;
+  if (patch.is_public !== undefined) dbPatch.is_public = patch.is_public;
+  else if (patch.isPublic !== undefined) dbPatch.is_public = patch.isPublic;
+  if (patch.published_at !== undefined) dbPatch.published_at = patch.published_at;
+  else if (patch.publishedAt !== undefined) dbPatch.published_at = patch.publishedAt;
 
   const { error } = await supabase.from('vacancies').update(dbPatch).eq('id', id);
   if (error) throw error;

@@ -24,7 +24,6 @@ import { ApplicantSiftView } from './applicant-sift-view';
 import { CandidateCompareMatrix } from './candidate-compare-matrix';
 import { CandidateDetailSheet } from './candidate-detail-sheet';
 import { CreateCandidateSheet } from './create-candidate-sheet';
-import { VacancyEditorSheet } from './vacancy-editor-sheet';
 import { MatchBadge } from './match-badge';
 import { parseCvData, sortApplicationsByMatch } from './ai-matching-schema';
 import {
@@ -44,7 +43,6 @@ export function VacancyPipelinePage() {
   const { data: poolMatches } = useTalentPoolMatches(vacancyId ?? '');
   const publish = usePublishVacancy(vacancyId ?? '');
   const close = useCloseVacancy(vacancyId ?? '');
-  const [editorOpen, setEditorOpen] = useState(false);
   const [createCandidateOpen, setCreateCandidateOpen] = useState(false);
   const [openCandidateId, setOpenCandidateId] = useState<string | null>(null);
   const [view, setView] = useState<'sift' | 'board' | 'table' | 'compare' | 'matches'>('sift');
@@ -116,7 +114,7 @@ export function VacancyPipelinePage() {
           Publish
         </Button>
       )}
-      <Button onClick={() => setEditorOpen(true)} variant="ghost">
+      <Button onClick={() => void navigate(`/recruitment/${vacancy.id}/edit`)} variant="ghost">
         <Pencil className="mr-1.5 h-4 w-4" />
         Edit
       </Button>
@@ -321,29 +319,6 @@ export function VacancyPipelinePage() {
         defaultVacancyId={vacancy.id}
         onOpenChange={setCreateCandidateOpen}
         open={createCandidateOpen}
-      />
-
-      <VacancyEditorSheet
-        onOpenChange={setEditorOpen}
-        open={editorOpen}
-        vacancy={{
-          id: vacancy.id,
-          title: vacancy.title,
-          organisationId: vacancy.organisation_id,
-          summary: vacancy.summary,
-          description: vacancy.description,
-          requirements: vacancy.requirements,
-          recruiterContext: vacancy.recruiter_context,
-          forwardingEmails: vacancy.forwarding_emails,
-          location: vacancy.location,
-          employmentType: vacancy.employment_type,
-          salaryMinUgx: vacancy.salary_min_ugx,
-          salaryMaxUgx: vacancy.salary_max_ugx,
-          closesAt: vacancy.closes_at,
-          isPublic: vacancy.is_public,
-          status: vacancy.status,
-          screeningQuestions: vacancy.screening_questions,
-        }}
       />
     </div>
   );

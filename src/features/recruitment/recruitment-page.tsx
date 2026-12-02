@@ -16,14 +16,12 @@ import { formatDate } from '@/lib/format';
 import { applicantCount } from './recruitment-api';
 import { VACANCY_STATUS_LABELS, VACANCY_STATUS_TONES } from './recruitment-meta';
 import { useVacanciesList } from './use-recruitment';
-import { VacancyEditorSheet } from './vacancy-editor-sheet';
 import type { VacancyStatus } from '@/types/database';
 
 export function RecruitmentPage() {
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<VacancyStatus | 'all'>('all');
-  const [editorOpen, setEditorOpen] = useState(false);
   const { data, isLoading } = useVacanciesList({ search, status, pageSize: 100 });
 
   const vacancies = useMemo(() => data?.rows ?? [], [data]);
@@ -44,7 +42,7 @@ export function RecruitmentPage() {
     <div>
       <PageHeader
         actions={
-          <Button onClick={() => setEditorOpen(true)} variant="primary">
+          <Button onClick={() => void navigate('/recruitment/new')} variant="primary">
             <Plus className="mr-1.5 h-4 w-4" />
             New vacancy
           </Button>
@@ -139,8 +137,6 @@ export function RecruitmentPage() {
           ))}
         </ul>
       )}
-
-      <VacancyEditorSheet onOpenChange={setEditorOpen} open={editorOpen} />
     </div>
   );
 }
