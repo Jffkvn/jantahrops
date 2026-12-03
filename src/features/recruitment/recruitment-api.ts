@@ -23,6 +23,7 @@ import {
   type InterviewPrepQuestion,
   type OverrideAssessmentInput,
 } from './ai-matching-schema';
+import type { TalentSourceFilter } from './talent-pool-time';
 
 // --- vacancies --------------------------------------------------------------
 
@@ -268,6 +269,9 @@ export interface ListCandidatesParams {
   search?: string;
   skills?: string[];
   available?: boolean;
+  sourceFilter?: TalentSourceFilter;
+  createdAfter?: string;
+  createdBefore?: string;
   page?: number;
   pageSize?: number;
 }
@@ -277,40 +281,159 @@ export interface ListCandidatesResult {
   total: number;
 }
 
+function candidateMatchesTerm(row: CandidateWithRelations, needleLower: string): boolean {
+  const cv = row.cv_parsed;
+  const cvSummary =
+    cv && typeof cv === 'object' && 'summary' in cv && typeof cv.summary === 'string'
+      ? cv.summary
+      : '';
+  const cvIndustries =
+    cv &&
+    typeof cv === 'object' &&
+    'industries_text' in cv &&
+    typeof cv.industries_text === 'string'
+      ? cv.industries_text
+      : '';
+
+  const haystack = [
+    row.contact?.full_name ?? '',
+    row.contact?.email ?? '',
+    row.contact?.phone_e164 ?? '',
+    row.headline ?? '',
+    (row.skills ?? []).join(' '),
+    cvSummary,
+    cvIndustries,
+  ]
+    .join(' ')
+    .toLowerCase();
+
+  return haystack.includes(needleLower);
+}
+
 /**
- * Server-side list, filtered/counted/paged entirely in Postgres via
- * `v_candidate_search`.
+ * Server-side list, filtered/counted/paged in Postgres via `v_candidate_search`
+ * (or directly on `candidates` when scoped by `sourceFilter`).
  *
- * The filtering cannot happen in the client. PostgREST caps every response at
- * 1,000 rows and cannot filter on an embedded resource, so the previous shape —
- * fetch matching ids, send them back as an `in.(...)` list — both truncated
- * silently past 1,000 candidates and built a URL from thousands of UUIDs. It
- * also compared contact ids against candidate ids, so name search matched
- * nothing at all. The view exists to make all of that the database's problem.
- *
- * Two round trips: the view decides WHICH candidates and in what order, then
- * the full rows (with their embedded contact and owner) are fetched for just
- * that page — never more than `pageSize` ids in a URL.
+ * The filtering cannot happen only on all 2,000+ rows in the client: PostgREST
+ * caps every response at 1,000 rows and `v_candidate_search` keeps full-pool
+ * search fast and paginated without building huge `in.(...)` URLs.
  */
 export async function listCandidates(
   params: ListCandidatesParams = {},
 ): Promise<ListCandidatesResult> {
   const supabase = getSupabase();
-  const { search = '', skills = [], available, page = 0, pageSize = 25 } = params;
+  const {
+    search = '',
+    skills = [],
+    available,
+    sourceFilter = 'all',
+    createdAfter,
+    createdBefore,
+    page = 0,
+    pageSize = 25,
+  } = params;
 
+  const term = search.trim().toLowerCase();
+  const from = page * pageSize;
+
+  // Source-scoped listing directly via `candidates` when no search term is active.
+  if (sourceFilter !== 'all' && !term) {
+    let directQuery = supabase.from('candidates').select(CANDIDATE_SELECT, { count: 'exact' });
+    if (sourceFilter === 'website') directQuery = directQuery.ilike('source', '%website%');
+    else if (sourceFilter === 'legacy') directQuery = directQuery.ilike('source', 'CV import%');
+    else directQuery = directQuery.in('source', ['email', 'manual']);
+
+    if (available !== undefined) directQuery = directQuery.eq('is_available', available);
+    if (skills.length > 0) directQuery = directQuery.contains('skills', skills);
+    if (createdAfter) directQuery = directQuery.gte('created_at', createdAfter);
+    if (createdBefore) directQuery = directQuery.lt('created_at', createdBefore);
+
+    const { data, error, count } = await directQuery
+      .order('created_at', { ascending: false })
+      .range(from, from + pageSize - 1);
+    if (error) throw error;
+
+    return {
+      rows: (data ?? []) as unknown as CandidateWithRelations[],
+      total: count ?? 0,
+    };
+  }
+
+  // Website / Direct source with a search term: subset is compact (< ~200 rows),
+  // so fetch matching source rows + filter client-side across contact & CV text.
+  if ((sourceFilter === 'website' || sourceFilter === 'direct') && term) {
+    let scopedQuery = supabase.from('candidates').select(CANDIDATE_SELECT);
+    if (sourceFilter === 'website') scopedQuery = scopedQuery.ilike('source', '%website%');
+    else scopedQuery = scopedQuery.in('source', ['email', 'manual']);
+
+    if (available !== undefined) scopedQuery = scopedQuery.eq('is_available', available);
+    if (skills.length > 0) scopedQuery = scopedQuery.contains('skills', skills);
+    if (createdAfter) scopedQuery = scopedQuery.gte('created_at', createdAfter);
+    if (createdBefore) scopedQuery = scopedQuery.lt('created_at', createdBefore);
+
+    const { data, error } = await scopedQuery.order('created_at', { ascending: false }).limit(500);
+    if (error) throw error;
+
+    const allRows = (data ?? []) as unknown as CandidateWithRelations[];
+    const matched = allRows.filter((row) => candidateMatchesTerm(row, term));
+    return {
+      rows: matched.slice(from, from + pageSize),
+      total: matched.length,
+    };
+  }
+
+  // Legacy source with a search term: search via v_candidate_search, then intersect with CV imports.
+  if (sourceFilter === 'legacy' && term) {
+    let legacyIdQuery = supabase
+      .from('v_candidate_search')
+      .select('id')
+      .ilike('search_text', `%${term}%`);
+
+    if (available !== undefined) legacyIdQuery = legacyIdQuery.eq('is_available', available);
+    if (skills.length > 0) legacyIdQuery = legacyIdQuery.contains('skills', skills);
+    if (createdAfter) legacyIdQuery = legacyIdQuery.gte('created_at', createdAfter);
+    if (createdBefore) legacyIdQuery = legacyIdQuery.lt('created_at', createdBefore);
+
+    const { data: idRows, error: idError } = await legacyIdQuery
+      .order('created_at', { ascending: false })
+      .limit(200);
+    if (idError) throw idError;
+
+    const ids = (idRows ?? []).map((r) => r.id);
+    if (ids.length === 0) return { rows: [], total: 0 };
+
+    const { data, error } = await supabase
+      .from('candidates')
+      .select(CANDIDATE_SELECT)
+      .in('id', ids)
+      .ilike('source', 'CV import%');
+    if (error) throw error;
+
+    const byId = new Map((data ?? []).map((row) => [(row as { id: string }).id, row]));
+    const ordered = ids
+      .map((id) => byId.get(id))
+      .filter((row): row is NonNullable<typeof row> => row !== undefined) as unknown as CandidateWithRelations[];
+
+    return {
+      rows: ordered.slice(from, from + pageSize),
+      total: ordered.length,
+    };
+  }
+
+  // Default ('all' sources): full-pool server-side search & date filtering via v_candidate_search.
   let idQuery = supabase.from('v_candidate_search').select('id', { count: 'exact' });
 
   if (available !== undefined) idQuery = idQuery.eq('is_available', available);
   if (skills.length > 0) idQuery = idQuery.contains('skills', skills);
+  if (createdAfter) idQuery = idQuery.gte('created_at', createdAfter);
+  if (createdBefore) idQuery = idQuery.lt('created_at', createdBefore);
 
-  const term = search.trim();
   if (term) {
     // search_text is already lowercased in the view; lowercase the needle so an
     // ILIKE on an indexed lower(...) expression stays sargable.
-    idQuery = idQuery.ilike('search_text', `%${term.toLowerCase()}%`);
+    idQuery = idQuery.ilike('search_text', `%${term}%`);
   }
 
-  const from = page * pageSize;
   const {
     data: idRows,
     error: idError,

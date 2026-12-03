@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { Plus, Search, UserPlus } from 'lucide-react';
+import { Calendar, Plus, Search, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
+import { cn } from '@/lib/cn';
 import { PageHeader } from '@/components/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,7 +15,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { formatUGX } from '@/lib/format';
+import { formatDate, formatRelative, formatUGX } from '@/lib/format';
 import { formatPhoneDisplay } from '@/lib/phone';
 import {
   AVAILABILITY_LABELS,
@@ -27,17 +28,51 @@ import {
   useDistinctSkills,
   useVacanciesList,
 } from './use-recruitment';
+import {
+  classifyCandidateSource,
+  classifyCandidateTimeBucket,
+  getTimeRangeBounds,
+  TIME_BUCKET_LABELS,
+  TIME_BUCKET_ORDER,
+  type TalentSourceFilter,
+  type TalentTimeBucketKey,
+  type TalentTimeRange,
+} from './talent-pool-time';
 import { CreateCandidateSheet } from './create-candidate-sheet';
 import { CandidateDetailSheet } from './candidate-detail-sheet';
 import type { CandidateWithRelations, ListCandidatesParams } from './recruitment-api';
 
 const PAGE_SIZE = 25;
 
+const SOURCE_OPTIONS: readonly { value: TalentSourceFilter; label: string }[] = [
+  { value: 'all', label: 'All candidates' },
+  { value: 'website', label: 'Fresh from Website' },
+  { value: 'direct', label: 'Email & Manual' },
+  { value: 'legacy', label: 'Legacy CVs' },
+];
+
+const TIME_OPTIONS: readonly { value: TalentTimeRange; label: string }[] = [
+  { value: 'all', label: 'All time' },
+  { value: 'this_week', label: 'This week' },
+  { value: 'last_week', label: 'Last week' },
+  { value: 'this_month', label: 'This month' },
+  { value: 'older', label: 'Older' },
+];
+
+const SOURCE_BADGE_TONE: Record<'website' | 'email' | 'manual' | 'legacy', string> = {
+  website: 'bg-primary-soft text-primary font-semibold',
+  email: 'bg-info-soft text-info-ink font-medium',
+  manual: 'bg-surface-sunken text-ink-secondary font-medium',
+  legacy: 'bg-surface-sunken text-ink-muted',
+};
+
 export function TalentPoolPage() {
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [skills, setSkills] = useState<string[]>([]);
   const [availableOnly, setAvailableOnly] = useState(false);
+  const [sourceFilter, setSourceFilter] = useState<TalentSourceFilter>('all');
+  const [timeRange, setTimeRange] = useState<TalentTimeRange>('all');
   const [page, setPage] = useState(0);
   const [vacancyId, setVacancyId] = useState<string>('');
   const [addTarget, setAddTarget] = useState<string | null>(null);
@@ -71,21 +106,49 @@ export function TalentPoolPage() {
     return () => clearTimeout(t);
   }, [search]);
 
-  const candidatesParams: ListCandidatesParams = useMemo(
-    () => ({
+  const candidatesParams: ListCandidatesParams = useMemo(() => {
+    const timeBounds = getTimeRangeBounds(timeRange);
+    return {
       search: debouncedSearch,
       skills,
       page,
       pageSize: PAGE_SIZE,
       ...(availableOnly ? { available: true } : {}),
-    }),
-    [debouncedSearch, skills, availableOnly, page],
-  );
+      ...(sourceFilter !== 'all' ? { sourceFilter } : {}),
+      ...(timeBounds.createdAfter ? { createdAfter: timeBounds.createdAfter } : {}),
+      ...(timeBounds.createdBefore ? { createdBefore: timeBounds.createdBefore } : {}),
+    };
+  }, [debouncedSearch, skills, availableOnly, sourceFilter, timeRange, page]);
   const { data, isLoading } = useCandidatesList(candidatesParams);
 
-  const candidates = data?.rows ?? [];
+  const candidates = useMemo(() => data?.rows ?? [], [data]);
   const total = data?.total ?? 0;
   const pageCount = Math.ceil(total / PAGE_SIZE);
+
+  const groupedCandidates = useMemo(() => {
+    const map: Record<TalentTimeBucketKey, CandidateWithRelations[]> = {
+      this_week: [],
+      last_week: [],
+      earlier_this_month: [],
+      older: [],
+    };
+    for (const c of candidates) {
+      map[classifyCandidateTimeBucket(c.created_at)].push(c);
+    }
+    return TIME_BUCKET_ORDER.map((bucket) => ({
+      bucket,
+      label: TIME_BUCKET_LABELS[bucket],
+      rows: map[bucket],
+    })).filter((g) => g.rows.length > 0);
+  }, [candidates]);
+
+  const hasActiveFilters = Boolean(
+    debouncedSearch ||
+      skills.length > 0 ||
+      availableOnly ||
+      sourceFilter !== 'all' ||
+      timeRange !== 'all',
+  );
   const vacancies = useMemo(
     () => assignableVacancies(vacanciesData?.rows ?? []),
     [vacanciesData],
@@ -121,6 +184,60 @@ export function TalentPoolPage() {
         description="Search everyone we have on file, across past and active applications."
         title="Talent Pool"
       />
+
+      {/* Source & Time Filter Bar */}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div
+          aria-label="Filter by source"
+          className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-border bg-surface p-1 shadow-card"
+          role="group"
+        >
+          {SOURCE_OPTIONS.map((opt) => (
+            <button
+              className={cn(
+                'rounded-lg px-3 py-1 text-xs font-medium transition-colors',
+                sourceFilter === opt.value
+                  ? 'bg-primary text-primary-ink'
+                  : 'text-ink-secondary hover:bg-surface-sunken hover:text-ink',
+              )}
+              key={opt.value}
+              onClick={() => {
+                setSourceFilter(opt.value);
+                setPage(0);
+              }}
+              type="button"
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+
+        <div
+          aria-label="Filter by submission time"
+          className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-border bg-surface p-1 shadow-card"
+          role="group"
+        >
+          <Calendar className="ml-2 mr-1 h-3.5 w-3.5 text-ink-muted" />
+          {TIME_OPTIONS.map((opt) => (
+            <button
+              className={cn(
+                'rounded-lg px-2.5 py-1 text-xs font-medium transition-colors',
+                timeRange === opt.value
+                  ? 'bg-surface-sunken font-semibold text-ink'
+                  : 'text-ink-secondary hover:bg-surface-sunken/60 hover:text-ink',
+              )}
+              key={opt.value}
+              onClick={() => {
+                setTimeRange(opt.value);
+                setPage(0);
+              }}
+              type="button"
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+      </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <div className="relative min-w-[200px] flex-1">
@@ -195,10 +312,10 @@ export function TalentPoolPage() {
       {/* Scale and position: with ~2,000 candidates you need to know how many
           matched and where in the pool you are. */}
       {!isLoading && total > 0 && (
-        <p className="mb-2 text-xs text-ink-muted">
+        <p className="mb-3 text-xs text-ink-muted">
           <span className="num font-medium text-ink-secondary">{total.toLocaleString()}</span>{' '}
           {total === 1 ? 'candidate' : 'candidates'}
-          {debouncedSearch || skills.length > 0 || availableOnly ? ' matching' : ' in the pool'}
+          {hasActiveFilters ? ' matching' : ' in the pool'}
           {pageCount > 1 && (
             <>
               {' · page '}
@@ -216,27 +333,41 @@ export function TalentPoolPage() {
           <Skeleton className="h-16 w-full rounded-card" />
         </div>
       ) : candidates.length === 0 ? (
-        <div className="rounded-card border border-border bg-surface p-12 text-center text-sm text-ink-secondary">
-          {debouncedSearch || skills.length > 0
+        <div className="rounded-card border border-border bg-surface p-12 text-center text-sm text-ink-secondary shadow-card">
+          {hasActiveFilters
             ? 'No candidates match your filters.'
             : 'No candidates yet. Add one to start building your talent pool.'}
         </div>
       ) : (
         <>
-          <ul className="divide-y divide-border rounded-card border border-border bg-surface">
-            {candidates.map((candidate) => (
-              <CandidateRow
-                addTarget={addTarget}
-                candidate={candidate}
-                key={candidate.id}
-                onAdd={() => setAddTarget(candidate.id)}
-                onAddToVacancy={() => void addToVacancy(candidate.id)}
-                onCancel={() => setAddTarget(null)}
-                onOpen={() => setOpenCandidateId(candidate.id)}
-                vacancyId={vacancyId}
-              />
+          <div className="space-y-5">
+            {groupedCandidates.map((group) => (
+              <section key={group.bucket}>
+                <div className="mb-2 flex items-center gap-2">
+                  <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-secondary">
+                    {group.label}
+                  </h2>
+                  <span className="num rounded-pill bg-surface-sunken px-2 py-0.5 text-[11px] font-semibold text-ink-secondary">
+                    {group.rows.length}
+                  </span>
+                </div>
+                <ul className="divide-y divide-border rounded-card border border-border bg-surface shadow-card">
+                  {group.rows.map((candidate) => (
+                    <CandidateRow
+                      addTarget={addTarget}
+                      candidate={candidate}
+                      key={candidate.id}
+                      onAdd={() => setAddTarget(candidate.id)}
+                      onAddToVacancy={() => void addToVacancy(candidate.id)}
+                      onCancel={() => setAddTarget(null)}
+                      onOpen={() => setOpenCandidateId(candidate.id)}
+                      vacancyId={vacancyId}
+                    />
+                  ))}
+                </ul>
+              </section>
             ))}
-          </ul>
+          </div>
 
           {pageCount > 1 && (
             <div className="mt-3 flex items-center justify-between text-sm text-ink-muted">
@@ -301,21 +432,30 @@ function CandidateRow({
   const skills = candidate.skills ?? [];
   const shown = skills.slice(0, 4);
   const extra = skills.length - shown.length;
+  const sourceBadge = classifyCandidateSource(candidate.source);
 
   return (
-    <li className="group px-4 py-3 transition-colors hover:bg-surface-sunken/40">
-      <div className="flex items-center gap-3">
+    <li className="group px-5 py-4 transition-colors hover:bg-surface-sunken/35">
+      <div className="flex items-center gap-3.5">
         {/* Avatar: the visual anchor that gives a long list rhythm. */}
         <span
           aria-hidden
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary"
         >
           {initials(name)}
         </span>
 
         <button className="min-w-0 flex-1 text-left" onClick={onOpen} type="button">
-          <div className="flex items-center gap-2">
-            <p className="truncate font-medium text-ink">{name}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="truncate text-[15.5px] font-semibold text-ink">{name}</p>
+            <span
+              className={cn(
+                'rounded-pill px-2 py-0.5 text-[11px]',
+                SOURCE_BADGE_TONE[sourceBadge.kind],
+              )}
+            >
+              {sourceBadge.label}
+            </span>
             {/* The 300-odd imports whose name could not be resolved. Visible so
                 they can be fixed, quiet enough not to shout. */}
             {candidate.needs_review && (
@@ -349,14 +489,20 @@ function CandidateRow({
           {/* Contact details recede: micro-text, muted, one line. */}
           <div className="mt-1.5 flex flex-wrap items-center gap-x-3 text-xs text-ink-muted">
             {contact?.email && <span className="truncate">{contact.email}</span>}
-            {contact?.phone_e164 && <span>{formatPhoneDisplay(contact.phone_e164)}</span>}
+            {contact?.phone_e164 && <span className="num">{formatPhoneDisplay(contact.phone_e164)}</span>}
           </div>
         </button>
 
-        {/* Right rail: the facts you sort on, right-aligned and tabular. */}
+        {/* Right rail: submitted date first, then experience/availability facts. */}
         <div className="hidden shrink-0 flex-col items-end gap-0.5 text-xs sm:flex">
+          <span className="font-medium text-ink">
+            {formatDate(candidate.created_at)}{' '}
+            <span className="font-normal text-ink-muted">
+              · {formatRelative(candidate.created_at)}
+            </span>
+          </span>
           {candidate.years_experience != null && (
-            <span className="num font-medium text-ink">{candidate.years_experience} yrs</span>
+            <span className="num text-ink-secondary">{candidate.years_experience} yrs exp</span>
           )}
           {candidate.availability && (
             <span className="text-ink-muted">{AVAILABILITY_LABELS[candidate.availability]}</span>

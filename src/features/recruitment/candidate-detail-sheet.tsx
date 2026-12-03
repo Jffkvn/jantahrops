@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { Phone, Mail, MessageCircle, FileText, ChevronRight, Star, UserX, Sparkles } from 'lucide-react';
+import { Check, Phone, Mail, MessageCircle, FileText, ChevronRight, Star, UserX, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { StatusChip } from '@/components/status-chip';
@@ -41,16 +41,25 @@ export function CandidateDetailSheet({
   candidateId,
   onOpenChange,
   open,
+  onMarkReviewed,
+  markingReviewed,
 }: {
   candidateId: string | null;
   onOpenChange: (open: boolean) => void;
   open: boolean;
+  onMarkReviewed?: (() => void | Promise<void>) | undefined;
+  markingReviewed?: boolean | undefined;
 }) {
   return (
     <Sheet onOpenChange={onOpenChange} open={open}>
       <SheetContent className="p-0" side="center">
         {candidateId && (
-          <CandidateDetailBody candidateId={candidateId} onClose={() => onOpenChange(false)} />
+          <CandidateDetailBody
+            candidateId={candidateId}
+            markingReviewed={markingReviewed}
+            onClose={() => onOpenChange(false)}
+            onMarkReviewed={onMarkReviewed}
+          />
         )}
       </SheetContent>
     </Sheet>
@@ -60,9 +69,13 @@ export function CandidateDetailSheet({
 function CandidateDetailBody({
   candidateId,
   onClose,
+  onMarkReviewed,
+  markingReviewed,
 }: {
   candidateId: string;
   onClose: () => void;
+  onMarkReviewed?: (() => void | Promise<void>) | undefined;
+  markingReviewed?: boolean | undefined;
 }) {
   const navigate = useNavigate();
   const { data: candidate, isLoading } = useCandidate(candidateId);
@@ -139,9 +152,22 @@ function CandidateDetailBody({
               <p className="text-ink-secondary mt-0.5 text-sm">{candidate.headline}</p>
             )}
           </div>
-          <StatusChip variant={candidate.is_available ? 'success' : 'neutral'}>
-            {candidate.is_available ? 'Available' : 'Inactive'}
-          </StatusChip>
+          <div className="flex shrink-0 items-center gap-2">
+            {onMarkReviewed && (
+              <Button
+                disabled={markingReviewed}
+                onClick={() => void onMarkReviewed()}
+                size="sm"
+                variant="primary"
+              >
+                <Check className="mr-1.5 h-3.5 w-3.5" />
+                {markingReviewed ? 'Marking…' : 'Mark reviewed'}
+              </Button>
+            )}
+            <StatusChip variant={candidate.is_available ? 'success' : 'neutral'}>
+              {candidate.is_available ? 'Available' : 'Inactive'}
+            </StatusChip>
+          </div>
         </div>
 
         <div className="mt-4 flex flex-wrap gap-2">

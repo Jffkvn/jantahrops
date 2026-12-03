@@ -17,22 +17,22 @@ export function LeadCard({
 }) {
   return (
     <button
-      className="w-full cursor-pointer rounded-control border border-border bg-surface p-3 text-left transition-colors hover:border-border-strong"
+      className="w-full cursor-pointer rounded-xl border border-border bg-surface p-4 text-left shadow-card transition-all hover:border-border-strong hover:shadow-card-hover"
       draggable={draggable}
       onClick={onClick}
       onDragStart={onDragStart}
       type="button"
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="truncate text-sm font-medium text-ink">
+        <span className="truncate text-[15px] font-semibold text-ink">
           {lead.contact?.full_name ?? 'Unknown contact'}
         </span>
         <NextActionDot nextActionAt={lead.next_action_at} />
       </div>
 
       {lead.organisation && (
-        <span className="mt-1 flex items-center gap-1 text-xs text-ink-muted">
-          <Building2 className="h-3 w-3 shrink-0" />
+        <span className="mt-1 flex items-center gap-1.5 text-sm text-ink-secondary">
+          <Building2 className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
           <span className="truncate">{lead.organisation.name}</span>
         </span>
       )}

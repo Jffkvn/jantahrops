@@ -110,7 +110,7 @@ export function OrganisationsPage() {
         </div>
       ) : (
         <>
-          <ul className="divide-y divide-border rounded-card border border-border bg-surface">
+          <ul className="divide-y divide-border rounded-card border border-border bg-surface shadow-card">
             {rows.map((o) => (
               <OrgRow key={o.id} org={o} />
             ))}
@@ -146,26 +146,26 @@ export function OrganisationsPage() {
 
 function OrgRow({ org }: { org: OrganisationWithMeta }) {
   return (
-    <li className="flex items-center gap-3 px-4 py-3">
+    <li className="flex items-center gap-3.5 px-5 py-4 transition-colors hover:bg-surface-sunken/30">
       <span
         aria-hidden
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-control bg-surface-sunken text-ink-muted"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-surface-sunken text-ink-muted"
       >
         <Building2 className="h-4 w-4" />
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="truncate font-medium text-ink">{org.name}</p>
+          <p className="truncate text-[15.5px] font-semibold text-ink">{org.name}</p>
           {org.is_client && <StatusChip variant="success">Client</StatusChip>}
         </div>
-        <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-xs text-ink-muted">
+        <div className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-ink-secondary">
           {org.industry && <span>{org.industry}</span>}
           {org.district && <span>{org.district}</span>}
-          {org.tin && <span className="num">TIN {org.tin}</span>}
+          {org.tin && <span className="num text-ink-muted">TIN {org.tin}</span>}
         </div>
       </div>
-      <span className="flex shrink-0 items-center gap-1 text-xs text-ink-muted">
-        <Users className="h-3.5 w-3.5" />
+      <span className="flex shrink-0 items-center gap-1.5 text-sm font-medium text-ink-secondary">
+        <Users className="h-4 w-4 text-ink-muted" />
         <span className="num">{org.contactCount}</span>
       </span>
     </li>

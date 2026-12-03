@@ -53,13 +53,13 @@ export function RecruitmentPage() {
 
       {/* Counters */}
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="rounded-card border border-border bg-surface px-4 py-3">
-          <div className="num text-lg font-semibold text-ink">{openCount}</div>
-          <p className="text-xs text-ink-muted">Open vacancies</p>
+        <div className="rounded-card border border-border bg-surface px-5 py-4 shadow-card">
+          <div className="num font-display text-2xl font-bold text-ink">{openCount}</div>
+          <p className="mt-0.5 text-sm text-ink-secondary">Open vacancies</p>
         </div>
-        <div className="rounded-card border border-border bg-surface px-4 py-3">
-          <div className="num text-lg font-semibold text-ink">{activeApplicants}</div>
-          <p className="text-xs text-ink-muted">Total applicants across all vacancies</p>
+        <div className="rounded-card border border-border bg-surface px-5 py-4 shadow-card">
+          <div className="num font-display text-2xl font-bold text-ink">{activeApplicants}</div>
+          <p className="mt-0.5 text-sm text-ink-secondary">Total applicants across all vacancies</p>
         </div>
       </div>
 
@@ -99,10 +99,10 @@ export function RecruitmentPage() {
             : 'No vacancies yet. Create one to start hiring.'}
         </div>
       ) : (
-        <ul className="divide-y divide-border rounded-card border border-border bg-surface">
+        <ul className="divide-y divide-border rounded-card border border-border bg-surface shadow-card">
           {vacancies.map((v) => (
             <li
-              className="flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 transition-colors hover:bg-surface-sunken"
+              className="flex cursor-pointer flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4 transition-colors hover:bg-surface-sunken/50"
               key={v.id}
               onClick={() => void navigate(`/recruitment/${v.id}`)}
               role="button"
@@ -112,25 +112,25 @@ export function RecruitmentPage() {
               }}
             >
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="truncate font-medium text-ink">{v.title}</span>
+                <div className="flex items-center gap-2.5">
+                  <span className="truncate font-display text-[17px] font-semibold text-ink">{v.title}</span>
                   <StatusChip variant={VACANCY_STATUS_TONES[v.status]}>
                     {VACANCY_STATUS_LABELS[v.status]}
                   </StatusChip>
                 </div>
-                <p className="mt-0.5 truncate text-sm text-ink-secondary">
+                <p className="mt-1 truncate text-sm text-ink-secondary">
                   {v.organisation?.name ?? 'Unassigned client'}
                   {v.location ? ` · ${v.location}` : ''}
                   {v.closes_at ? ` · closes ${formatDate(v.closes_at)}` : ''}
                 </p>
               </div>
               <div className="flex items-center gap-4 text-sm text-ink-secondary">
-                <span className="inline-flex items-center gap-1.5">
-                  <UserRound className="h-4 w-4" />
+                <span className="inline-flex items-center gap-1.5 font-medium text-ink">
+                  <UserRound className="h-4 w-4 text-ink-muted" />
                   {applicantCount(v)} applicant{applicantCount(v) === 1 ? '' : 's'}
                 </span>
                 {v.published_at && (
-                  <span className="hidden sm:inline">Posted {formatDate(v.published_at)}</span>
+                  <span className="hidden text-ink-muted sm:inline">Posted {formatDate(v.published_at)}</span>
                 )}
               </div>
             </li>

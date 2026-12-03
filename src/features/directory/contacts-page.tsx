@@ -185,7 +185,7 @@ export function ContactsPage() {
         </div>
       ) : (
         <>
-          <ul className="divide-y divide-border rounded-card border border-border bg-surface">
+          <ul className="divide-y divide-border rounded-card border border-border bg-surface shadow-card">
             {rows.map((c) => (
               <ContactRow contact={c} key={c.id} onOpen={() => setOpenId(c.id)} />
             ))}
@@ -227,41 +227,41 @@ export function ContactsPage() {
 
 function ContactRow({ contact, onOpen }: { contact: ContactWithMeta; onOpen: () => void }) {
   return (
-    <li className="group px-4 py-3 transition-colors hover:bg-surface-sunken/40">
-      <button className="flex w-full items-center gap-3 text-left" onClick={onOpen} type="button">
+    <li className="group px-5 py-4 transition-colors hover:bg-surface-sunken/40">
+      <button className="flex w-full items-center gap-3.5 text-left" onClick={onOpen} type="button">
         <span
           aria-hidden
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xs font-semibold text-primary"
         >
           {initials(contact.full_name)}
         </span>
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="truncate font-medium text-ink">{contact.full_name}</p>
+            <p className="truncate text-[15.5px] font-semibold text-ink">{contact.full_name}</p>
             {contact.roles.map((r) => (
-              <span className={`rounded-pill px-2 py-0.5 text-[11px] ${ROLE_TONE[r]}`} key={r}>
+              <span className={`rounded-pill px-2 py-0.5 text-[11px] font-medium ${ROLE_TONE[r]}`} key={r}>
                 {ROLE_LABELS[r]}
               </span>
             ))}
           </div>
 
           {(contact.job_title || contact.organisation) && (
-            <p className="mt-0.5 flex items-center gap-1 truncate text-sm text-ink-secondary">
+            <p className="mt-0.5 flex items-center gap-1.5 truncate text-sm text-ink-secondary">
               {contact.job_title}
               {contact.job_title && contact.organisation && ' · '}
               {contact.organisation && (
                 <>
-                  <Building2 className="h-3 w-3 shrink-0" />
+                  <Building2 className="h-3.5 w-3.5 shrink-0 text-ink-muted" />
                   {contact.organisation.name}
                 </>
               )}
             </p>
           )}
 
-          <div className="mt-1 flex flex-wrap items-center gap-x-3 text-xs text-ink-muted">
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-ink-secondary">
             {contact.email && <span className="truncate">{contact.email}</span>}
-            {contact.phone_e164 && <span>{formatPhoneDisplay(contact.phone_e164)}</span>}
+            {contact.phone_e164 && <span className="num">{formatPhoneDisplay(contact.phone_e164)}</span>}
           </div>
         </div>
 

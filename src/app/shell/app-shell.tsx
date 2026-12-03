@@ -42,7 +42,7 @@ export function AppShell() {
       <aside
         className={cn(
           'hidden shrink-0 transition-[width] duration-200 ease-out lg:block',
-          collapsed ? 'w-[68px]' : 'w-[264px]',
+          collapsed ? 'w-[68px]' : 'w-[248px]',
         )}
       >
         <SidebarNav collapsed={collapsed} />
@@ -50,7 +50,7 @@ export function AppShell() {
 
       {/* Mobile sidebar sheet */}
       <Sheet onOpenChange={setMobileOpen} open={mobileOpen}>
-        <SheetContent className="w-[264px] border-0 p-0" side="left">
+        <SheetContent className="w-[248px] border-0 p-0" side="left">
           <SidebarNav collapsed={false} onNavigate={() => setMobileOpen(false)} />
         </SheetContent>
       </Sheet>

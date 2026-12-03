@@ -27,15 +27,22 @@ const arrivals: Arrival[] = [
     vacancyId: 'v1',
     candidateId: 'c1',
   },
+  {
+    kind: 'candidate',
+    id: 'c2',
+    name: 'Patricia Amongin',
+    detail: 'Talent pool · Human Resource Officer',
+    createdAt: new Date().toISOString(),
+  },
 ];
 
-function renderSection(onOpenLead = vi.fn()) {
+function renderSection(onOpenLead = vi.fn(), onOpenCandidate = vi.fn()) {
   render(
     <MemoryRouter>
-      <NewArrivalsSection onOpenLead={onOpenLead} />
+      <NewArrivalsSection onOpenCandidate={onOpenCandidate} onOpenLead={onOpenLead} />
     </MemoryRouter>,
   );
-  return onOpenLead;
+  return { onOpenLead, onOpenCandidate };
 }
 
 describe('NewArrivalsSection', () => {
@@ -55,15 +62,18 @@ describe('NewArrivalsSection', () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it('lists arrivals, opens a lead, and marks one or all reviewed', () => {
+  it('lists arrivals, opens a lead or candidate in place, and marks one or all reviewed', () => {
     hooks.useNewArrivals.mockReturnValue({ data: arrivals });
-    const onOpenLead = renderSection();
+    const { onOpenLead, onOpenCandidate } = renderSection();
 
     expect(screen.getByText('New from the website')).toBeInTheDocument();
     expect(screen.getByText('Application · Payroll Officer', { exact: false })).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Kev Odhis'));
     expect(onOpenLead).toHaveBeenCalledWith('l1');
+
+    fireEvent.click(screen.getByText('Patricia Amongin'));
+    expect(onOpenCandidate).toHaveBeenCalledWith('c2', arrivals[2]);
 
     fireEvent.click(screen.getByLabelText('Mark Jane Namuli as reviewed'));
     expect(mutateAsync).toHaveBeenCalledWith([arrivals[1]]);

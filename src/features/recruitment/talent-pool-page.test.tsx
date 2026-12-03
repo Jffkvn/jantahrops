@@ -264,6 +264,103 @@ describe('TalentPoolPage search', () => {
     expect(screen.queryByRole('button', { name: 'Confirm' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Add' })).toBeInTheDocument();
   });
+
+  it('filters by Fresh from Website and This week and groups candidates under time section headers', async () => {
+    const user = userEvent.setup();
+    const recentIso = new Date().toISOString();
+    mockedList.mockReturnValue({
+      data: {
+        rows: [
+          {
+            id: 'cand-web',
+            contact_id: 'contact-web',
+            headline: 'HR Officer',
+            years_experience: 2,
+            skills: ['Excel'],
+            education: [],
+            work_history: [],
+            salary_expectation_ugx: null,
+            availability: 'immediate',
+            cv_file_id: null,
+            cv_parsed: null,
+            cv_parsed_at: null,
+            rating: null,
+            is_available: true,
+            source: 'Website (candidate)',
+            notes: null,
+            needs_review: false,
+            review_reason: null,
+            owner_id: null,
+            created_at: recentIso,
+            updated_at: recentIso,
+            contact: {
+              id: 'contact-web',
+              full_name: 'Patricia Amongin',
+              email: 'patricia@example.com',
+              phone_e164: '+256772111222',
+              location: 'Kampala',
+            },
+            owner: null,
+          },
+          {
+            id: 'cand-old',
+            contact_id: 'contact-old',
+            headline: 'Accountant',
+            years_experience: 5,
+            skills: ['QuickBooks'],
+            education: [],
+            work_history: [],
+            salary_expectation_ugx: null,
+            availability: 'immediate',
+            cv_file_id: null,
+            cv_parsed: null,
+            cv_parsed_at: null,
+            rating: null,
+            is_available: true,
+            source: 'CV import (Aug 2026)',
+            notes: null,
+            needs_review: false,
+            review_reason: null,
+            owner_id: null,
+            created_at: '2026-08-05T08:00:43.410Z',
+            updated_at: '2026-08-05T08:00:43.410Z',
+            contact: {
+              id: 'contact-old',
+              full_name: 'Legacy Import Candidate',
+              email: 'legacy@example.com',
+              phone_e164: '+256772333444',
+              location: 'Kampala',
+            },
+            owner: null,
+          },
+        ],
+        total: 2,
+      },
+      isLoading: false,
+    } as unknown as ReturnType<typeof useCandidatesList>);
+
+    renderWithProviders(<TalentPoolPage />);
+
+    // Renders distinct time section headings and source badges
+    expect(screen.getByRole('heading', { name: 'This week' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Older / Archive' })).toBeInTheDocument();
+    expect(screen.getByText('Website')).toBeInTheDocument();
+    expect(screen.getByText('Legacy import')).toBeInTheDocument();
+
+    // Clicking Fresh from Website sets sourceFilter: 'website'
+    await user.click(screen.getByRole('button', { name: 'Fresh from Website' }));
+    await waitFor(() => {
+      const last = mockedList.mock.calls[mockedList.mock.calls.length - 1]?.[0];
+      expect(last?.sourceFilter).toBe('website');
+    });
+
+    // Clicking This week sets createdAfter
+    await user.click(screen.getByRole('button', { name: 'This week' }));
+    await waitFor(() => {
+      const last = mockedList.mock.calls[mockedList.mock.calls.length - 1]?.[0];
+      expect(last?.createdAfter).toEqual(expect.any(String));
+    });
+  });
 });
 
 describe('CandidateDetailSheet Add to vacancy dropdown', () => {

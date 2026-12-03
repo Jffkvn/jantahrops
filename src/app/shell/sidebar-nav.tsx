@@ -32,7 +32,7 @@ export function SidebarNav({ collapsed, onNavigate }: SidebarNavProps) {
         {NAV_GROUPS.map((group, i) => (
           <div key={group.heading ?? `group-${i}`} className="space-y-1">
             {group.heading && !collapsed && (
-              <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-sidebar-ink/45">
+              <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-sidebar-ink/55">
                 {group.heading}
               </p>
             )}
@@ -46,8 +46,8 @@ export function SidebarNav({ collapsed, onNavigate }: SidebarNavProps) {
                       'flex items-center gap-3 rounded-control px-3 py-2 text-sm font-medium transition-colors duration-150',
                       collapsed && 'justify-center px-0',
                       isActive
-                        ? 'bg-sidebar-ink/15 text-sidebar-ink'
-                        : 'text-sidebar-ink/70 hover:bg-sidebar-ink/10 hover:text-sidebar-ink',
+                        ? 'bg-sidebar-ink/15 font-semibold text-sidebar-ink'
+                        : 'text-sidebar-ink/80 hover:bg-sidebar-ink/10 hover:text-sidebar-ink',
                     )
                   }
                   end={item.path === '/'}

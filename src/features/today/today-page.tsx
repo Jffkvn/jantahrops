@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Target, Wallet, Sparkles, Building2, ChevronRight, ListTodo } from 'lucide-react';
+import { toast } from 'sonner';
 import { useAuth } from '@/features/auth/auth-provider';
 import { getSupabase } from '@/lib/supabase';
 import { PageHeader } from '@/components/page-header';
@@ -10,12 +11,15 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate } from '@/lib/format';
 import { NextActionDot } from '@/features/leads/next-action-dot';
 import { LeadDetailSheet } from '@/features/leads/lead-detail-sheet';
+import { CandidateDetailSheet } from '@/features/recruitment/candidate-detail-sheet';
 import { SignalsSection } from '@/features/signals/signals-section';
 import { DayTasksSection } from '@/features/tasks/day-tasks-section';
 import { useTaskCounts } from '@/features/tasks/use-tasks';
 import { useDayView } from './use-today';
+import { useMarkReviewed } from './use-new-arrivals';
 import { FailedSubmissionsSection } from './failed-submissions-section';
 import { NewArrivalsSection } from './new-arrivals-section';
+import type { Arrival } from './new-arrivals-api';
 import type { LeadWithRelations } from '@/features/leads/leads-api';
 
 export function TodayPage() {
@@ -23,7 +27,9 @@ export function TodayPage() {
   const navigate = useNavigate();
   const { data, isLoading } = useDayView();
   const { data: taskCounts } = useTaskCounts();
+  const markReviewed = useMarkReviewed();
   const [openLeadId, setOpenLeadId] = useState<string | null>(null);
+  const [openCandidateArrival, setOpenCandidateArrival] = useState<Arrival | null>(null);
 
   const firstName = (profile?.full_name ?? '').split(' ')[0] || 'there';
   const due = data?.dueFollowUps ?? [];
@@ -43,6 +49,17 @@ export function TodayPage() {
     }
   };
 
+  const handleMarkCandidateReviewed = async () => {
+    if (!openCandidateArrival) return;
+    try {
+      await markReviewed.mutateAsync([openCandidateArrival]);
+      setOpenCandidateArrival(null);
+      toast.success('Marked as reviewed');
+    } catch {
+      toast.error('Could not mark as reviewed. Please try again.');
+    }
+  };
+
   return (
     <div>
       <PageHeader description={formatDate(new Date())} title={`Good day, ${firstName}`} />
@@ -51,7 +68,10 @@ export function TodayPage() {
       <FailedSubmissionsSection />
 
       {/* Website submissions nobody has looked at yet. Hidden when none. */}
-      <NewArrivalsSection onOpenLead={setOpenLeadId} />
+      <NewArrivalsSection
+        onOpenCandidate={(_candidateId, arrival) => setOpenCandidateArrival(arrival)}
+        onOpenLead={setOpenLeadId}
+      />
 
       {/* NEEDS YOU — the primary block. */}
       <section>
@@ -126,6 +146,15 @@ export function TodayPage() {
       </div>
 
       <LeadDetailSheet leadId={openLeadId} onOpenChange={(o) => !o && setOpenLeadId(null)} />
+      <CandidateDetailSheet
+        candidateId={openCandidateArrival?.id ?? null}
+        markingReviewed={markReviewed.isPending}
+        onMarkReviewed={handleMarkCandidateReviewed}
+        onOpenChange={(o) => {
+          if (!o) setOpenCandidateArrival(null);
+        }}
+        open={openCandidateArrival != null}
+      />
     </div>
   );
 }
@@ -134,14 +163,14 @@ function FollowUpRow({ lead, onOpen }: { lead: LeadWithRelations; onOpen: () => 
   return (
     <li>
       <button
-        className="rounded-card border-border bg-surface hover:border-border-strong flex w-full items-center gap-3 border px-4 py-3 text-left transition-colors"
+        className="rounded-card border-border bg-surface hover:border-border-strong flex w-full items-center gap-3.5 border px-4 py-3.5 text-left shadow-card transition-all hover:shadow-card-hover"
         onClick={onOpen}
         type="button"
       >
         <NextActionDot nextActionAt={lead.next_action_at} />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="text-ink truncate text-sm font-medium">
+            <span className="text-ink truncate text-[15px] font-semibold">
               {lead.contact?.full_name ?? 'Unknown contact'}
             </span>
             {lead.organisation && (
@@ -151,7 +180,7 @@ function FollowUpRow({ lead, onOpen }: { lead: LeadWithRelations; onOpen: () => 
               </span>
             )}
           </div>
-          <p className="text-ink-secondary truncate text-xs">
+          <p className="text-ink-secondary mt-0.5 truncate text-sm">
             {lead.next_action_note || 'Follow-up due'}
             {' · '}
             <span className="text-ink-muted">
@@ -160,7 +189,7 @@ function FollowUpRow({ lead, onOpen }: { lead: LeadWithRelations; onOpen: () => 
           </p>
         </div>
         {lead.value_ugx > 0 && (
-          <Money className="text-ink text-sm font-medium" compact value={BigInt(lead.value_ugx)} />
+          <Money className="text-ink text-sm font-semibold" compact value={BigInt(lead.value_ugx)} />
         )}
         <ChevronRight className="text-ink-muted h-4 w-4 shrink-0" />
       </button>
@@ -183,22 +212,22 @@ function Stat({
 }) {
   const inner = (
     <>
-      <div className="rounded-control bg-surface-sunken text-ink-muted flex h-9 w-9 items-center justify-center">
+      <div className="rounded-control bg-surface-sunken text-ink-muted flex h-10 w-10 items-center justify-center">
         <Icon className="h-4 w-4" />
       </div>
       <div className="min-w-0">
-        <div className="num text-ink text-lg font-semibold">
+        <div className="num font-display text-ink text-xl font-bold">
           {loading ? <Skeleton className="h-6 w-12" /> : value}
         </div>
-        <p className="text-ink-muted text-xs">{label}</p>
+        <p className="text-ink-secondary text-xs">{label}</p>
       </div>
     </>
   );
   const cls =
-    'flex items-center gap-3 rounded-card border border-border bg-surface px-4 py-3 text-left';
+    'flex items-center gap-3.5 rounded-card border border-border bg-surface px-4 py-3.5 text-left shadow-card';
   return onClick ? (
     <button
-      className={`${cls} hover:border-border-strong transition-colors`}
+      className={`${cls} hover:border-border-strong hover:shadow-card-hover transition-all`}
       onClick={onClick}
       type="button"
     >

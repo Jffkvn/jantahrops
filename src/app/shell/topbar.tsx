@@ -1,5 +1,5 @@
-import { Menu, PanelLeftClose, PanelLeft, Search, Bell, LogOut, User } from 'lucide-react';
-import { cn } from '@/lib/cn';
+import { useNavigate } from 'react-router';
+import { Menu, PanelLeftClose, PanelLeft, Search, LogOut, Settings } from 'lucide-react';
 import { useAuth } from '@/features/auth/auth-provider';
 import { ThemeToggle } from '@/components/theme-toggle';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -27,12 +27,13 @@ function initials(name: string, email: string): string {
 }
 
 export function Topbar({ onOpenMobileNav, onToggleCollapse, collapsed, onOpenCommand }: TopbarProps) {
+  const navigate = useNavigate();
   const { profile, signOut } = useAuth();
   const name = profile?.full_name ?? '';
   const email = profile?.email ?? '';
 
   return (
-    <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border bg-surface px-4">
+    <header className="flex h-16 shrink-0 items-center gap-3 border-b border-border bg-surface px-4 sm:px-6 lg:px-8">
       {/* Mobile: open nav sheet. Desktop: collapse rail. */}
       <button
         aria-label="Open navigation"
@@ -53,7 +54,7 @@ export function Topbar({ onOpenMobileNav, onToggleCollapse, collapsed, onOpenCom
 
       {/* Command bar trigger — looks like search, opens ⌘K. */}
       <button
-        className="flex h-9 max-w-md flex-1 items-center gap-2 rounded-control border border-border bg-surface-sunken px-3 text-sm text-ink-muted transition-colors hover:border-border-strong"
+        className="flex h-9 max-w-md flex-1 items-center gap-2 rounded-control border border-border bg-canvas px-3 text-sm text-ink-muted transition-colors hover:border-border-strong hover:bg-surface"
         onClick={onOpenCommand}
         type="button"
       >
@@ -64,18 +65,7 @@ export function Topbar({ onOpenMobileNav, onToggleCollapse, collapsed, onOpenCom
         </kbd>
       </button>
 
-      <div className="flex items-center gap-1">
-        <button
-          aria-label="Notifications"
-          className={cn(
-            'rounded-control p-2 text-ink-secondary transition-colors hover:bg-surface-sunken',
-          )}
-          title="Notifications — coming in Phase 1"
-          type="button"
-        >
-          <Bell className="h-5 w-5" />
-        </button>
-
+      <div className="ml-auto flex items-center gap-2">
         <ThemeToggle />
 
         <DropdownMenu>
@@ -98,10 +88,9 @@ export function Topbar({ onOpenMobileNav, onToggleCollapse, collapsed, onOpenCom
               <span className="truncate text-xs font-normal text-ink-muted">{email}</span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem disabled>
-              <User className="mr-2 h-4 w-4" />
-              Profile
-              <span className="ml-auto text-[10px] text-ink-muted">soon</span>
+            <DropdownMenuItem onSelect={() => void navigate('/settings')}>
+              <Settings className="mr-2 h-4 w-4" />
+              Settings
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => void signOut()}>

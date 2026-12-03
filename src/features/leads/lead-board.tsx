@@ -49,10 +49,10 @@ export function LeadBoard({ onOpenLead }: { onOpenLead: (id: string) => void }) 
           <div
             key={stage.value}
             className={cn(
-              'flex w-72 shrink-0 flex-col rounded-card border p-2 transition-colors',
+              'flex w-72 shrink-0 flex-col rounded-card border p-3 transition-colors',
               overStage === stage.value
                 ? 'border-primary bg-primary-soft/40'
-                : 'border-transparent bg-surface-sunken/50',
+                : 'border-border/60 bg-surface-sunken/55',
             )}
             onDragLeave={() => setOverStage((s) => (s === stage.value ? null : s))}
             onDragOver={(e) => {

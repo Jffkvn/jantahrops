@@ -82,7 +82,7 @@ export function VacancyPipelinePage() {
       </Button>
       <Button onClick={() => void navigate(`/recruitment/${vacancy.id}/sift-report`)} variant="secondary">
         <FileText className="mr-1.5 h-4 w-4 text-primary" />
-        Sift report
+        Sift report (PDF)
       </Button>
       <Button onClick={() => void navigate(`/recruitment/${vacancy.id}/shortlist`)} variant="ghost">
         <FileText className="mr-1.5 h-4 w-4" />
@@ -147,7 +147,7 @@ export function VacancyPipelinePage() {
         title={vacancy.title}
       />
 
-      <div className="mb-6">
+      <div className="mb-5">
         <div className="flex flex-wrap items-center gap-2">
           <StatusChip variant={VACANCY_STATUS_TONES[vacancy.status]}>
             {VACANCY_STATUS_LABELS[vacancy.status]}
@@ -165,17 +165,16 @@ export function VacancyPipelinePage() {
             </span>
           )}
         </div>
-        {vacancy.summary && (
-          <p className="mt-3 max-w-3xl text-base leading-relaxed text-ink">{vacancy.summary}</p>
-        )}
       </div>
 
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-1 rounded-control border border-border bg-surface p-0.5">
+      <div className="mb-5 flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1 rounded-xl border border-border bg-surface p-1 shadow-card">
           <button
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-control px-2.5 py-1 text-sm transition-colors',
-              view === 'sift' ? 'bg-surface-sunken text-ink font-medium' : 'text-ink-secondary',
+              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors',
+              view === 'sift'
+                ? 'bg-surface-sunken font-semibold text-ink'
+                : 'text-ink-secondary hover:text-ink',
             )}
             onClick={() => setView('sift')}
             type="button"
@@ -185,8 +184,10 @@ export function VacancyPipelinePage() {
           </button>
           <button
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-control px-2.5 py-1 text-sm transition-colors',
-              view === 'board' ? 'bg-surface-sunken text-ink font-medium' : 'text-ink-secondary',
+              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors',
+              view === 'board'
+                ? 'bg-surface-sunken font-semibold text-ink'
+                : 'text-ink-secondary hover:text-ink',
             )}
             onClick={() => setView('board')}
             type="button"
@@ -196,8 +197,10 @@ export function VacancyPipelinePage() {
           </button>
           <button
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-control px-2.5 py-1 text-sm transition-colors',
-              view === 'table' ? 'bg-surface-sunken text-ink font-medium' : 'text-ink-secondary',
+              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors',
+              view === 'table'
+                ? 'bg-surface-sunken font-semibold text-ink'
+                : 'text-ink-secondary hover:text-ink',
             )}
             onClick={() => setView('table')}
             type="button"
@@ -207,8 +210,10 @@ export function VacancyPipelinePage() {
           </button>
           <button
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-control px-2.5 py-1 text-sm transition-colors',
-              view === 'compare' ? 'bg-surface-sunken text-ink font-medium' : 'text-ink-secondary',
+              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors',
+              view === 'compare'
+                ? 'bg-surface-sunken font-semibold text-ink'
+                : 'text-ink-secondary hover:text-ink',
             )}
             onClick={() => setView('compare')}
             type="button"
@@ -218,8 +223,10 @@ export function VacancyPipelinePage() {
           </button>
           <button
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-control px-2.5 py-1 text-sm transition-colors',
-              view === 'matches' ? 'bg-surface-sunken text-ink font-medium' : 'text-ink-secondary',
+              'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition-colors',
+              view === 'matches'
+                ? 'bg-surface-sunken font-semibold text-ink'
+                : 'text-ink-secondary hover:text-ink',
             )}
             onClick={() => setView('matches')}
             type="button"

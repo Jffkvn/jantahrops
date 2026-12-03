@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router';
 import {
   CheckCircle2,
   ChevronDown,
@@ -69,7 +68,6 @@ export function ApplicantSiftView({
   isLoading,
   onOpenApplication,
 }: ApplicantSiftViewProps) {
-  const navigate = useNavigate();
   const moveStage = useMoveStage(vacancyId);
   const evaluateApp = useEvaluateApplication(vacancyId);
 
@@ -307,10 +305,10 @@ export function ApplicantSiftView({
           return (
             <button
               className={cn(
-                'flex flex-col justify-between rounded-card border p-4 text-left transition-all',
+                'flex flex-col justify-between rounded-card border p-4 text-left shadow-card transition-all',
                 active
                   ? 'border-primary bg-primary-soft/35 ring-1 ring-primary'
-                  : 'border-border bg-surface hover:border-border-strong',
+                  : 'border-border bg-surface hover:border-border-strong hover:shadow-card-hover',
               )}
               key={bucket}
               onClick={() => {
@@ -323,7 +321,7 @@ export function ApplicantSiftView({
                 <StatusChip showDot={false} variant={meta.tone}>
                   {meta.shortLabel}
                 </StatusChip>
-                <span className="font-display text-2xl font-bold tabular-nums text-ink">
+                <span className="font-display text-3xl font-bold tabular-nums text-ink">
                   {count}
                 </span>
               </div>
@@ -335,8 +333,8 @@ export function ApplicantSiftView({
         })}
       </div>
 
-      {/* Filter & Report Toolbar */}
-      <div className="flex flex-wrap items-center gap-2 rounded-card border border-border bg-surface p-3">
+      {/* Filter Toolbar */}
+      <div className="flex flex-wrap items-center gap-2 rounded-card border border-border bg-surface p-3 shadow-card">
         <div className="relative min-w-[210px] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" />
           <Input
@@ -397,15 +395,6 @@ export function ApplicantSiftView({
               : `Score ${unscoredApps.length} Unscored`}
           </Button>
         )}
-
-        <Button
-          onClick={() => void navigate(`/recruitment/${vacancyId}/sift-report`)}
-          size="sm"
-          variant="primary"
-        >
-          <FileText className="mr-1.5 h-3.5 w-3.5" />
-          Executive Sift Report (PDF)
-        </Button>
       </div>
 
       {/* Bulk Action Bar when rows are checked */}
@@ -481,13 +470,10 @@ export function ApplicantSiftView({
               items.length > 0 && items.every((i) => selectedIds.has(i.application.id));
 
             return (
-              <section
-                className="overflow-hidden rounded-card border border-border bg-surface"
-                key={bucket}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-surface-sunken/40 px-4 py-2.5">
+              <section className="space-y-3" key={bucket}>
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-surface px-5 py-3 shadow-card">
                   <button
-                    className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                    className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
                     onClick={() => toggleBucketCollapse(bucket)}
                     type="button"
                   >
@@ -499,14 +485,14 @@ export function ApplicantSiftView({
                     <StatusChip showDot={false} variant={meta.tone}>
                       {meta.label}
                     </StatusChip>
-                    <span className="rounded-pill bg-surface px-2 py-0.5 text-xs font-semibold tabular-nums text-ink">
+                    <span className="rounded-pill bg-surface-sunken px-2.5 py-0.5 text-xs font-semibold tabular-nums text-ink">
                       {items.length}
                     </span>
                   </button>
 
                   {!isCollapsed && items.length > 0 && (
                     <button
-                      className="text-xs font-medium text-primary hover:underline"
+                      className="text-xs font-semibold text-primary hover:underline"
                       onClick={() => selectAllInBucket(bucket)}
                       type="button"
                     >
@@ -516,9 +502,9 @@ export function ApplicantSiftView({
                 </div>
 
                 {!isCollapsed && (
-                  <div className="divide-y divide-border/70">
+                  <div className="space-y-4">
                     {items.length === 0 ? (
-                      <p className="px-4 py-6 text-center text-xs text-ink-muted">
+                      <p className="rounded-card border border-border bg-surface px-5 py-8 text-center text-sm text-ink-muted shadow-card">
                         No applicants match the current filters in this bucket.
                       </p>
                     ) : (
@@ -529,117 +515,143 @@ export function ApplicantSiftView({
                         const stageInfo = stageMeta(app.stage);
 
                         return (
-                          <div
+                          <article
                             className={cn(
-                              'p-5 transition-colors',
-                              isActivePreview ? 'bg-primary-soft/20' : 'hover:bg-surface-sunken/30',
+                              'rounded-card border bg-surface shadow-card transition-all',
+                              isActivePreview
+                                ? 'border-primary ring-2 ring-primary/20'
+                                : 'border-border hover:border-border-strong hover:shadow-card-hover',
                             )}
                             key={app.id}
                           >
-                            {/* Header line: Checkbox, Rank, Name, Score, Stage */}
-                            <div className="flex flex-wrap items-start justify-between gap-2">
-                              <div className="flex min-w-0 items-start gap-3">
+                            {/* Card Header: Checkbox, Rank, Large Candidate Name + Subtitle | Score + Stage */}
+                            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border/60 px-6 pb-4 pt-5">
+                              <div className="flex min-w-0 flex-1 items-start gap-3">
                                 <Checkbox
                                   aria-label={`Select ${item.fullName}`}
                                   checked={selectedIds.has(app.id)}
                                   className="mt-1.5"
                                   onCheckedChange={() => toggleSelect(app.id)}
                                 />
-                                <div className="min-w-0">
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    <span className="rounded bg-surface-sunken px-2 py-0.5 font-mono text-xs font-semibold text-ink-secondary">
+                                <div className="min-w-0 flex-1">
+                                  <div className="flex flex-wrap items-center gap-2.5">
+                                    <span className="rounded-md bg-surface-sunken px-2 py-0.5 font-mono text-xs font-semibold text-ink-secondary">
                                       #{item.rank}
                                     </span>
                                     <button
-                                      className="text-left font-display text-[17px] font-bold tracking-tight text-ink hover:text-primary"
+                                      className="text-left font-display text-[21px] font-bold leading-snug tracking-tight text-ink hover:text-primary"
                                       onClick={() => openPreview(app.id, 'cv')}
                                       type="button"
                                     >
                                       {item.fullName}
                                     </button>
-                                    {app.match_tier && (
-                                      <MatchBadge
-                                        compact
-                                        score={app.match_score}
-                                        tier={app.match_tier}
-                                      />
-                                    )}
-                                    <StatusChip showDot={false} variant={stageInfo.tone}>
-                                      {stageInfo.label}
-                                    </StatusChip>
                                   </div>
-                                  <p className="mt-1 text-sm text-ink-secondary">
+                                  <p className="mt-1 text-[15px] text-ink-secondary">
                                     {item.recentRoleLine}
                                     {item.educationLine ? ` · ${item.educationLine}` : ''}
                                   </p>
                                 </div>
                               </div>
+
+                              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                                {app.match_tier && (
+                                  <MatchBadge
+                                    score={app.match_score}
+                                    tier={app.match_tier}
+                                  />
+                                )}
+                                <StatusChip showDot={false} variant={stageInfo.tone}>
+                                  {stageInfo.label}
+                                </StatusChip>
+                              </div>
                             </div>
 
-                            {/* Metadata pills: Location, HR Experience, Excel */}
-                            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-medium">
-                              <span
+                            {/* Card Body: 2-Column Structured Scan (or single column when side preview open) */}
+                            <div
+                              className={cn(
+                                'px-6 py-5',
+                                !previewItem ? 'grid grid-cols-1 gap-6 lg:grid-cols-12' : 'space-y-4',
+                              )}
+                            >
+                              {/* Left: Fit Verdict, Summary & Cover Letter */}
+                              <div className={cn('space-y-2.5', !previewItem && 'lg:col-span-7')}>
+                                <p className="text-[15.5px] font-semibold leading-snug text-ink">
+                                  {item.whyBucket}
+                                </p>
+                                <p className="text-[15px] leading-relaxed text-ink-secondary">
+                                  {item.narrative}
+                                </p>
+                                {item.coverLetterSummary && (
+                                  <div className="mt-3.5 rounded-lg border-l-2 border-primary/40 bg-canvas px-4 py-3">
+                                    <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">
+                                      Cover Letter
+                                    </p>
+                                    <p className="text-[14.5px] leading-relaxed text-ink">
+                                      {item.coverLetterSummary}
+                                    </p>
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Right: At-a-glance Facts + Key Signals Panel */}
+                              <div
                                 className={cn(
-                                  'inline-flex items-center gap-1 rounded-pill px-2.5 py-0.5 font-medium',
-                                  item.isKampalaMetro
-                                    ? 'bg-success-soft text-success-ink'
-                                    : item.canWorkInKampala
-                                      ? 'bg-warning-soft text-warning-ink'
-                                      : 'bg-danger-soft text-danger-ink',
+                                  'space-y-4 rounded-xl border border-border/80 bg-canvas/80 p-4',
+                                  !previewItem && 'lg:col-span-5',
                                 )}
                               >
-                                <MapPin className="h-3.5 w-3.5" />
-                                {item.locationLabel}
-                              </span>
+                                <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+                                  <span
+                                    className={cn(
+                                      'inline-flex items-center gap-1 rounded-pill px-2.5 py-1 font-medium',
+                                      item.isKampalaMetro
+                                        ? 'bg-success-soft text-success-ink'
+                                        : item.canWorkInKampala
+                                          ? 'bg-warning-soft text-warning-ink'
+                                          : 'bg-danger-soft text-danger-ink',
+                                    )}
+                                  >
+                                    <MapPin className="h-3.5 w-3.5" />
+                                    {item.locationLabel}
+                                  </span>
 
-                              <span className="inline-flex items-center gap-1 rounded-pill bg-surface-sunken px-2.5 py-0.5 text-ink-secondary">
-                                <Briefcase className="h-3.5 w-3.5" />
-                                {item.hrYears > 0 ? `${item.hrYears} yrs in HR` : '0 yrs direct HR'}
-                                {item.totalYears != null && item.totalYears > item.hrYears
-                                  ? ` (${item.totalYears} yrs total)`
-                                  : ''}
-                              </span>
+                                  <span className="inline-flex items-center gap-1 rounded-pill bg-surface px-2.5 py-1 text-ink-secondary border border-border/70">
+                                    <Briefcase className="h-3.5 w-3.5 text-ink-muted" />
+                                    {item.hrYears > 0 ? `${item.hrYears} yrs in HR` : '0 yrs direct HR'}
+                                    {item.totalYears != null && item.totalYears > item.hrYears
+                                      ? ` (${item.totalYears} total)`
+                                      : ''}
+                                  </span>
 
-                              {item.excelLevel && (
-                                <span className="inline-flex items-center gap-1 rounded-pill bg-surface-sunken px-2.5 py-0.5 text-ink-secondary">
-                                  <FileSpreadsheet className="h-3.5 w-3.5" />
-                                  Excel: {item.excelLevel}
-                                </span>
-                              )}
+                                  {item.excelLevel && (
+                                    <span className="inline-flex items-center gap-1 rounded-pill bg-surface px-2.5 py-1 text-ink-secondary border border-border/70">
+                                      <FileSpreadsheet className="h-3.5 w-3.5 text-ink-muted" />
+                                      Excel: {item.excelLevel}
+                                    </span>
+                                  )}
+                                </div>
+
+                                {(item.strengths.length > 0 || item.watchouts.length > 0) && (
+                                  <ul className="space-y-2.5 border-t border-border/70 pt-3.5 text-[14.5px] leading-snug text-ink">
+                                    {item.strengths.slice(0, 2).map((s) => (
+                                      <li className="flex items-start gap-2" key={s}>
+                                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                                        <span>{s}</span>
+                                      </li>
+                                    ))}
+                                    {item.watchouts.slice(0, 1).map((w) => (
+                                      <li className="flex items-start gap-2" key={w}>
+                                        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+                                        <span>{w}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
+                              </div>
                             </div>
 
-                            {/* Hindsight Brief */}
-                            <div className="mt-4 max-w-[78ch] space-y-2.5">
-                              <p className="text-sm font-semibold leading-snug text-ink">
-                                {item.whyBucket}
-                              </p>
-                              <p className="text-sm leading-relaxed text-ink">{item.narrative}</p>
-                              {item.coverLetterSummary && (
-                                <p className="text-sm leading-relaxed text-ink">
-                                  <strong className="font-semibold text-ink">Cover Letter:</strong>{' '}
-                                  {item.coverLetterSummary}
-                                </p>
-                              )}
-                              {(item.strengths.length > 0 || item.watchouts.length > 0) && (
-                                <ul className="mt-3 space-y-1.5 border-t border-border/60 pt-3 text-sm leading-snug text-ink">
-                                  {item.strengths.slice(0, 2).map((s) => (
-                                    <li className="flex items-start gap-2" key={s}>
-                                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />
-                                      <span>{s}</span>
-                                    </li>
-                                  ))}
-                                  {item.watchouts.slice(0, 1).map((w) => (
-                                    <li className="flex items-start gap-2" key={w}>
-                                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
-                                      <span>{w}</span>
-                                    </li>
-                                  ))}
-                                </ul>
-                              )}
-                            </div>
-
-                            {/* Footer: Preview CV / Cover Letter + 1-Click Triage Actions */}
-                            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                            {/* Card Footer: Preview CV / Cover Letter + 1-Click Triage Actions */}
+                            <div className="flex flex-wrap items-center justify-between gap-3 rounded-b-card border-t border-border/60 bg-canvas/50 px-6 py-3.5">
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <Button
                                   onClick={() => openPreview(app.id, 'cv')}
@@ -706,7 +718,7 @@ export function ApplicantSiftView({
                                 </Button>
                               </div>
                             </div>
-                          </div>
+                          </article>
                         );
                       })
                     )}
